@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Автокликер</title>
+<style>
+  :root{
+    --bg:#0b0e14; --panel:#131a26; --panel2:#1a2333; --line:#24304a;
+    --text:#e8edf7; --muted:#9aa7bf; --accent:#3ddc84; --accent2:#4da3ff; --gold:#ffd166;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"PT Sans",Arial,sans-serif;line-height:1.55}
+  header{padding:36px 20px 10px;text-align:center}
+  h1{margin:0;font-size:42px;letter-spacing:1px;color:var(--accent);text-shadow:0 0 18px rgba(61,220,132,.35)}
+  .tag{color:var(--muted);margin:6px 0 0}
+  main{max-width:860px;margin:0 auto;padding:24px 16px 60px}
+  section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin:26px 0}
+  h2{margin:0 0 6px;font-size:24px;color:var(--text)}
+  .sub{color:var(--muted);margin:0 0 16px;font-size:15px}
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:10px;font-size:16px;transition:transform .12s,box-shadow .12s,background .12s}
+  button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+  /* кликер */
+  .click-zone{display:flex;flex-direction:column;align-items:center;gap:14px;padding:10px 0}
+  #clickBtn{width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5dff9f,#18b961 70%);
+    color:#06250f;font-size:22px;font-weight:bold;box-shadow:0 0 30px rgba(61,220,132,.35),inset 0 -6px 14px rgba(0,0,0,.25)}
+  #clickBtn:active{transform:scale(.94)}
+  .score{font-size:30px;font-weight:bold;color:var(--accent)}
+  .btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);padding:10px 18px}
+  .btn:hover{background:#22304a}
+  .btn.primary{background:var(--accent2);color:#04101f;border:none;font-weight:bold}
+  .btn.primary:hover{filter:brightness(1.1)}
+  table{width:100%;border-collapse:collapse;margin-top:14px}
+  th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
+  th{color:var(--muted);font-weight:normal;text-transform:uppercase;font-size:12px;letter-spacing:.5px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  /* премиум */
+  .premium{border:1px solid rgba(255,209,102,.4);box-shadow:0 0 24px rgba(255,209,102,.08)}
+  .badge{display:inline-block;background:var(--gold);color:#3a2a00;font-weight:bold;font-size:12px;
+    letter-spacing:1px;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+  .tg{display:inline-flex;align-items:center;gap:8px;background:#2aabee;color:#fff;font-weight:bold;
+    padding:12px 20px;border-radius:10px;text-decoration:none;margin-top:12px}
+  .tg:hover{filter:brightness(1.08)}
+  ul.perks{margin:12px 0 0;padding-left:20px;color:var(--text)}
+  ul.perks li{margin:6px 0}
+  /* отзывы */
+  form{display:grid;gap:10px;max-width:520px}
+  input,select,textarea{background:var(--panel2);border:1px solid var(--line);border-radius:8px;
+    color:var(--text);padding:10px 12px;font-family:inherit;font-size:16px}
+  textarea{min-height:80px;resize:vertical}
+  .note{color:var(--muted);font-size:14px;margin:10px 0 0}
+  .stars{display:flex;gap:4px}
+  .stars button{background:none;border:none;padding:4px}
+  .stars svg{width:26px;height:26px;fill:#3a4666;transition:fill .1s,transform .1s}
+  .stars button.on svg{fill:var(--gold)}
+  .stars button:hover svg{transform:scale(1.15)}
+  .reviews{display:grid;gap:12px;margin-top:18px}
+  .review{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .review .head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .review .name{font-weight:bold}
+  .review .stars-view{display:flex;gap:2px}
+  .review .stars-view svg{width:16px;height:16px;fill:var(--gold)}
+  .review p{margin:8px 0 10px}
+  .mini{font-size:13px;background:none;border:1px solid var(--line);color:var(--accent2);padding:6px 12px;border-radius:8px}
+  .mini:hover{background:#22304a}
+  footer{color:var(--muted);text-align:center;font-size:14px;padding:20px}
+  .reveal{opacity:1;transform:none}
+  @media (prefers-reduced-motion:no-preference){
+    .reveal{opacity:0;transform:translateY(18px);transition:opacity .5s,transform .5s}
+    .reveal.show{opacity:1;transform:none}
+  }
+  @media(max-width:600px){h1{font-size:32px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Автокликер</h1>
+  <p class="tag">мой кликер</p>
+</header>
+<main>
+
+<section id="clicker">
+  <h2>Кликер</h2>
+  <p class="sub">Жми на кнопку и поднимайся в таблице лидеров. Результат сохраняется в твоём браузере.</p>
+  <div class="click-zone">
+    <div class="score" id="score">0</div>
+    <button id="clickBtn" type="button" aria-label="Кликнуть">КЛИК!</button>
+    <div class="row">
+      <button class="btn" id="saveScore" type="button">Сохранить результат</button>
+      <button class="btn" id="resetScore" type="button">Сбросить</button>
+    </div>
+  </div>
+  <table id="board">
+    <thead><tr><th>Место</th><th>Игрок</th><th>Клики</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<section id="premium" class="premium">
+  <span class="badge">PREMIUM</span>
+  <h2>Премиум-версия</h2>
+  <p class="sub">Автоклик без ограничений: скорость выше, интервал настраивается, приоритетная помощь.</p>
+  <ul class="perks">
+    <li>Настраиваемая скорость кликов</li>
+    <li>Работа в фоне</li>
+    <li>Помощь и настройка лично</li>
+  </ul>
+  <p class="note">Покупка и активация — в моём Telegram:</p>
+  <a class="tg" href="https://t.me/DurovKentxx" target="_blank" rel="noopener">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M21.9 3.4 2.7 10.9c-1.3.5-1.3 1.3-.2 1.6l4.9 1.5 1.9 5.8c.2.6.1.9.8.9.5 0 .7-.2 1-.5l2.4-2.3 4.9 3.6c.9.5 1.6.2 1.8-.8l3.3-15.6c.3-1.2-.5-1.8-1.6-1.7zM8.1 13.7l9.7-6.1c.5-.3.9-.1.6.3l-8.3 7.5-.3 3.5-1.7-5.2z"/></svg>
+    Написать @DurovKentxx
+  </a>
+</section>
+
+<section id="reviews">
+  <h2>Отзывы</h2>
+  <p class="sub">Отзыв может оставить любой — покупка Premium не нужна. Поставь оценку и напиши, что думаешь.</p>
+  <form id="reviewForm">
+    <input id="revName" maxlength="20" placeholder="Твоё имя" required>
+    <div class="stars" id="revStars" role="radiogroup" aria-label="Оценка"></div>
+    <textarea id="revText" maxlength="500" placeholder="Твой отзыв" required></textarea>
+    <button class="btn primary" type="submit">Отправить отзыв</button>
+  </form>
+  <p class="note">После отправки отзыв появится в списке ниже. Чтобы он попал на сайт для всех, нажми «Скопировать и отправить в Telegram» под своим отзывом.</p>
+  <div class="reviews" id="reviewList"></div>
+</section>
+
+</main>
+<footer>Автокликер — тестовая версия. Отзывы — через Telegram @DurovKentxx.</footer>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- КЛИКЕР ---------- */
+  var score = 0;
+  try { score = parseInt(localStorage.getItem('ac_score') || '0', 10) || 0; } catch(e){}
+  var scoreEl = document.getElementById('score');
+  function renderScore(){ scoreEl.textContent = score; }
+  renderScore();
+
+  document.getElementById('clickBtn').addEventListener('click', function(){ score++; renderScore(); });
+  document.getElementById('resetScore').addEventListener('click', function(){ score = 0; renderScore(); });
+
+  function loadBoard(){
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem('ac_board') || '[]'); } catch(e){}
+    return Array.isArray(list) ? list : [];
+  }
+  function renderBoard(){
+    var tbody = document.querySelector('#board tbody');
+    tbody.textContent = '';
+    var list = loadBoard().sort(function(a,b){ return b.s - a.s; }).slice(0,10);
+    if(!list.length){
+      var tr0 = document.createElement('tr');
+      var td0 = document.createElement('td');
+      td0.colSpan = 3; td0.textContent = 'Пока никого — стань первым!';
+      tr0.appendChild(td0); tbody.appendChild(tr0);
+      return;
+    }
+    list.forEach(function(p,i){
+      var tr = document.createElement('tr');
+      var t1 = document.createElement('td'); t1.textContent = (i+1);
+      var t2 = document.createElement('td'); t2.textContent = p.n;
+      var t3 = document.createElement('td'); t3.textContent = p.s;
+      tr.appendChild(t1); tr.appendChild(t2); tr.appendChild(t3);
+      tbody.appendChild(tr);
+    });
+  }
+  renderBoard();
+
+  document.getElementById('saveScore').addEventListener('click', function(){
+    if(score <= 0){ alert('Сначала кликни хотя бы раз!'); return; }
+    var name = prompt('Твой ник для таблицы лидеров:');
+    if(!name) return;
+    var list = loadBoard();
+    list.push({n: String(name).slice(0,20), s: score});
+    try { localStorage.setItem('ac_board', JSON.stringify(list)); } catch(e){}
+    renderBoard();
+    alert('Результат сохранён в таблице!');
+  });
+
+  /* ---------- ЗВЁЗДЫ В ФОРМЕ ---------- */
+  var STAR = '<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>';
+  var starsBox = document.getElementById('revStars');
+  var rating = 0;
+  function drawStars(){
+    starsBox.textContent = '';
+    for(var i=1;i<=5;i++){
+      (function(v){
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = v <= rating ? 'on' : '';
+        b.setAttribute('aria-label', v + ' из 5');
+        b.innerHTML = STAR;
+        b.addEventListener('click', function(){ rating = v; drawStars(); });
+        starsBox.appendChild(b);
+      })(i);
+    }
+  }
+  drawStars();
+
+  /* ---------- ОТЗЫВЫ ---------- */
+  function loadReviews(){
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem('ac_reviews') || '[]'); } catch(e){}
+    return Array.isArray(list) ? list : [];
+  }
+  function escapeless(node, text){ node.textContent = text; }
+  function renderReviews(){
+    var box = document.getElementById('reviewList');
+    box.textContent = '';
+    var list = loadReviews();
+    if(!list.length){
+      var p = document.createElement('p');
+      p.className = 'note';
+      p.textContent = 'Отзывов пока нет — оставь первый!';
+      box.appendChild(p);
+      return;
+    }
+    list.slice().reverse().forEach(function(r){
+      var card = document.createElement('div');
+      card.className = 'review';
+      var head = document.createElement('div'); head.className = 'head';
+      var nm = document.createElement('span'); nm.className = 'name';
+      escapeless(nm, r.n);
+      head.appendChild(nm);
+      var sv = document.createElement('span'); sv.className = 'stars-view';
+      for(var i=0;i<5;i++){
+        var s = document.createElement('span');
+        s.innerHTML = STAR;
+        s.style.opacity = i < r.s ? '1' : '.25';
+        sv.appendChild(s);
+      }
+      head.appendChild(sv);
+      card.appendChild(head);
+      var txt = document.createElement('p');
+      escapeless(txt, r.t);
+      card.appendChild(txt);
+      var copy = document.createElement('button');
+      copy.type = 'button'; copy.className = 'mini';
+      copy.textContent = 'Скопировать и отправить в Telegram';
+      copy.addEventListener('click', function(){
+        var text = 'Отзыв для сайта «Автокликер»\nАвтор: ' + r.n + '\nОценка: ' + r.s + '/5\n' + r.t;
+        var done = function(){
+          window.open('https://t.me/DurovKentxx', '_blank');
+          copy.textContent = 'Скопировано!';
+          setTimeout(function(){ copy.textContent = 'Скопировать и отправить в Telegram'; }, 2000);
+        };
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+        } else { fallbackCopy(text); done(); }
+      });
+      card.appendChild(copy);
+      box.appendChild(card);
+    });
+  }
+  function fallbackCopy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch(e){}
+    document.body.removeChild(ta);
+  }
+  renderReviews();
+
+  document.getElementById('reviewForm').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    if(rating < 1){ alert('Поставь оценку от 1 до 5 звёзд!'); return; }
+    var list = loadReviews();
+    list.push({
+      n: document.getElementById('revName').value.trim().slice(0,20),
+      s: rating,
+      t: document.getElementById('revText').value.trim().slice(0,500)
+    });
+    try { localStorage.setItem('ac_reviews', JSON.stringify(list)); } catch(e){}
+    renderReviews();
+    rating = 0; drawStars();
+    this.reset();
+    var ok = document.createElement('p');
+    ok.className = 'note';
+    ok.id = 'sentNote';
+    ok.textContent = 'Готово! Отзыв добавлен в список. Не забудь отправить его в Telegram по кнопке под отзывом.';
+    document.getElementById('reviewForm').appendChild(ok);
+    setTimeout(function(){ var n = document.getElementById('sentNote'); if(n) n.remove(); }, 5000);
+  });
+
+  /* ---------- ПЛАВНОЕ ПОЯВЛЕНИЕ ---------- */
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){ en.target.classList.add('show'); io.unobserve(en.target); }
+      });
+    }, {threshold:.12});
+    document.querySelectorAll('section').forEach(function(s){
+      s.classList.add('reveal'); io.observe(s);
+    });
+  }
+})();
+</script>
+</body>
+</html>
