@@ -1,0 +1,2 @@
+# autoclickerr
+«Мой кликер»
